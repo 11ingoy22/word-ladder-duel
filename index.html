@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Word Ladder Duel · 单词阶梯对决</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+
+      :root {
+        --bg: #eef3ee;
+        --bg-soft: #e2ece1;
+        --surface: #ffffff;
+        --surface-2: #f4f8f3;
+        --ink: #1d2a24;
+        --ink-soft: #4c5d54;
+        --line: #cfddd0;
+        --teal: #0d7377;
+        --teal-deep: #095a5e;
+        --teal-soft: #d7efec;
+        --amber: #e9a13b;
+        --amber-deep: #b97a1d;
+        --amber-soft: #fbeed3;
+        --coral: #d95d4e;
+        --coral-soft: #fbe3df;
+        --tile: #fdf6e3;
+        --tile-edge: #d9b96a;
+        --tile-ink: #43330a;
+        --good: #1e9e62;
+        --shadow: 0 10px 28px rgba(23, 54, 44, .12);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1713;
+          --bg-soft: #15211b;
+          --surface: #1a2620;
+          --surface-2: #212f28;
+          --ink: #e9f2ea;
+          --ink-soft: #a9bcb0;
+          --line: #33463b;
+          --teal: #43b8ae;
+          --teal-deep: #7fd1c9;
+          --teal-soft: #173d3a;
+          --amber: #f0b84a;
+          --amber-deep: #f0b84a;
+          --amber-soft: #3d3016;
+          --coral: #ef8577;
+          --coral-soft: #40231e;
+          --tile: #2c2a20;
+          --tile-edge: #8a6d2f;
+          --tile-ink: #f3dfae;
+          --good: #4cc984;
+          --shadow: 0 10px 28px rgba(0,0,0,.45);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(900px 480px at 85% -80px, var(--bg-soft), transparent 70%),
+          var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans SC", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        line-height: 1.55;
+      }
+      .en { font-family: "Baloo 2", "Noto Sans SC", sans-serif; letter-spacing: .04em; }
+
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 18px 16px 56px; }
+
+      /* ---------- intro ---------- */
+      .intro { padding: 10px 2px 4px; }
+      .intro h1 {
+        font-size: clamp(26px, 5.4vw, 40px);
+        line-height: 1.2; margin: 0 0 8px; font-weight: 900;
+      }
+      .intro h1 .en { color: var(--teal); font-weight: 800; }
+      .intro p { margin: 0; color: var(--ink-soft); font-size: 15.5px; max-width: 640px; }
+      .intro p b { color: var(--ink); }
+
+      /* ---------- mode tabs ---------- */
+      .modes { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 14px; }
+      .mode-btn {
+        flex: 1 1 150px;
+        border: 2px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        border-radius: var(--radius);
+        padding: 10px 12px;
+        cursor: pointer;
+        text-align: left;
+        font: inherit;
+        transition: border-color .15s, background .15s, transform .1s;
+      }
+      .mode-btn .t { font-weight: 900; font-size: 16px; display: block; }
+      .mode-btn .d { font-size: 12.5px; color: var(--ink-soft); display: block; margin-top: 2px; }
+      .mode-btn[aria-pressed="true"] { border-color: var(--teal); background: var(--teal-soft); }
+      .mode-btn[aria-pressed="true"] .t { color: var(--teal-deep); }
+      .mode-btn:active { transform: scale(.98); }
+
+      /* ---------- puzzle banner ---------- */
+      .banner {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        padding: 16px;
+      }
+      .banner-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+      .level-pick { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .level-pick label { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+      select {
+        font: inherit; font-size: 15px; font-weight: 700;
+        padding: 6px 10px; border-radius: 10px;
+        border: 2px solid var(--line); background: var(--surface-2); color: var(--ink);
+        min-height: 2.5rem;
+      }
+      .btn {
+        font: inherit; font-weight: 700; font-size: 14.5px;
+        border-radius: 10px; border: 2px solid var(--line);
+        background: var(--surface-2); color: var(--ink);
+        padding: 7px 14px; cursor: pointer;
+        transition: transform .1s, border-color .15s, background .15s;
+      }
+      .btn:active { transform: scale(.97); }
+      .btn.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+      @media (prefers-color-scheme: dark) { .btn.primary { color: #062b29; } }
+      .btn.amber { background: var(--amber); border-color: var(--amber); color: #3a2703; }
+      .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+      .versus {
+        display: flex; align-items: stretch; gap: 10px;
+        margin-top: 14px;
+      }
+      .word-card {
+        flex: 1; border-radius: var(--radius); padding: 12px 10px 10px;
+        text-align: center; border: 2px dashed var(--line);
+        background: var(--surface-2);
+      }
+      .word-card.start { border-color: var(--teal); border-style: solid; background: var(--teal-soft); }
+      .word-card.target { border-color: var(--amber); border-style: solid; background: var(--amber-soft); }
+      .word-card .cap { font-size: 12px; font-weight: 900; letter-spacing: .12em; color: var(--ink-soft); }
+      .word-card .w { font-size: clamp(26px, 6vw, 38px); font-weight: 800; line-height: 1.15; }
+      .word-card.start .w { color: var(--teal-deep); }
+      .word-card.target .w { color: var(--amber-deep); }
+      .word-card .zh { font-size: 13.5px; color: var(--ink-soft); }
+      .vs-arrow {
+        align-self: center; font-size: 22px; color: var(--ink-soft);
+        font-weight: 900; flex: 0 0 auto;
+      }
+      .stats {
+        display: flex; flex-wrap: wrap; gap: 8px 18px;
+        margin-top: 12px; font-size: 13.5px; color: var(--ink-soft);
+      }
+      .stats b { color: var(--ink); font-size: 15px; }
+      .stats .stat { display: inline-flex; align-items: baseline; gap: 5px; }
+
+      /* ---------- play area ---------- */
+      .play {
+        display: grid; gap: 14px; margin-top: 14px;
+        grid-template-columns: 1fr;
+      }
+      @media (min-width: 860px) {
+        .play { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; }
+      }
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        padding: 16px;
+      }
+      .panel h2 { margin: 0 0 4px; font-size: 17px; font-weight: 900; }
+      .panel .sub { margin: 0 0 12px; font-size: 13px; color: var(--ink-soft); }
+
+      /* ladder */
+      .ladder { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+      .rung { display: flex; align-items: center; gap: 10px; position: relative; padding: 5px 0; }
+      .rung::before {
+        content: ""; position: absolute; left: 15px; top: -6px; height: 12px;
+        border-left: 3px dotted var(--line);
+      }
+      .rung:first-child::before { display: none; }
+      .rung .num {
+        flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%;
+        display: grid; place-items: center;
+        background: var(--surface-2); border: 2px solid var(--line);
+        font-size: 13px; font-weight: 900; color: var(--ink-soft);
+        position: relative; z-index: 1;
+      }
+      .rung.is-start .num { background: var(--teal); border-color: var(--teal); color: #fff; }
+      @media (prefers-color-scheme: dark) { .rung.is-start .num { color: #062b29; } }
+      .rung.is-target .num { background: var(--amber); border-color: var(--amber); color: #3a2703; }
+      .tiles { display: flex; gap: 4px; }
+      .tile {
+        width: clamp(30px, 8.4vw, 40px); height: clamp(36px, 10vw, 46px);
+        display: grid; place-items: center;
+        background: var(--tile); color: var(--tile-ink);
+        border: 1.5px solid var(--tile-edge); border-bottom-width: 3.5px;
+        border-radius: 8px;
+        font-family: "Baloo 2", sans-serif; font-weight: 800;
+        font-size: clamp(18px, 5vw, 24px); text-transform: uppercase;
+      }
+      .tile.changed { background: var(--amber); border-color: var(--amber-deep); color: #3a2703; }
+      @media (prefers-color-scheme: dark) { .tile.changed { color: #2a1d02; } }
+      .rung .gloss { font-size: 12.5px; color: var(--ink-soft); margin-left: 2px; }
+      .rung.pop { animation: pop .3s ease; }
+      @keyframes pop { 0% { transform: scale(.94); opacity: .4; } 100% { transform: scale(1); opacity: 1; } }
+
+      /* opponent */
+      .panel.foe { border-color: var(--coral); }
+      .panel.foe h2 { color: var(--coral); }
+      .foe .rung .num { border-color: var(--coral); color: var(--coral); background: var(--coral-soft); }
+      .foe .tile { background: var(--coral-soft); border-color: var(--coral); color: var(--ink); }
+      .foe-progress { height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 10px; border: 1px solid var(--line); }
+      .foe-progress i { display: block; height: 100%; background: var(--coral); width: 0%; transition: width .5s ease; }
+
+      /* controls */
+      .current-label { font-size: 13px; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; }
+      .current-tiles { display: flex; gap: 5px; margin-bottom: 6px; flex-wrap: wrap; }
+      .current-tiles .tile {
+        cursor: pointer; border: 2px solid var(--tile-edge); border-bottom-width: 4px;
+        min-width: 44px; min-height: 52px; width: auto; padding: 0 4px;
+        font-size: 26px;
+      }
+      .current-tiles .tile.sel {
+        outline: 3px solid var(--teal); outline-offset: 1px;
+        background: var(--teal-soft); color: var(--teal-deep);
+        transform: translateY(-3px);
+      }
+      .hint-line { font-size: 13px; color: var(--ink-soft); margin: 2px 0 10px; min-height: 1.2em; }
+      .keyboard {
+        display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
+        margin-bottom: 12px;
+      }
+      @media (min-width: 520px) { .keyboard { grid-template-columns: repeat(9, 1fr); } }
+      .key {
+        font-family: "Baloo 2", sans-serif; font-weight: 700; font-size: 17px;
+        padding: 6px 0; min-height: 42px;
+        border-radius: 9px; border: 1.5px solid var(--line); border-bottom-width: 3px;
+        background: var(--surface-2); color: var(--ink); cursor: pointer;
+        text-transform: uppercase;
+      }
+      .key:active { transform: translateY(2px); }
+      .key:disabled { opacity: .35; cursor: not-allowed; }
+      .type-row { display: flex; gap: 8px; }
+      .type-row input {
+        flex: 1; min-width: 0; font: inherit; font-size: 16px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: .14em;
+        padding: 8px 12px; border-radius: 10px;
+        border: 2px solid var(--line); background: var(--surface-2); color: var(--ink);
+      }
+      .type-row input:focus { outline: 3px solid var(--teal-soft); border-color: var(--teal); }
+      .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+      .msg {
+        margin-top: 12px; border-radius: 12px; padding: 10px 12px;
+        font-size: 14.5px; display: none;
+      }
+      .msg.show { display: block; }
+      .msg.err { background: var(--coral-soft); color: var(--ink); border: 1px solid var(--coral); }
+      .msg.ok { background: var(--teal-soft); border: 1px solid var(--teal); }
+      .msg.tip { background: var(--amber-soft); border: 1px solid var(--amber); }
+      .msg .en { font-weight: 800; }
+
+      /* win box */
+      .winbox {
+        display: none; margin-top: 14px;
+        background: var(--surface); border: 2px solid var(--amber);
+        border-radius: 18px; box-shadow: var(--shadow); padding: 18px 16px;
+        text-align: center; position: relative; overflow: hidden;
+      }
+      .winbox.show { display: block; }
+      .winbox .stars { font-size: 34px; letter-spacing: 6px; color: var(--amber); line-height: 1; }
+      .winbox .stars .off { color: var(--line); }
+      .winbox h2 { margin: 8px 0 4px; font-size: 22px; }
+      .winbox p { margin: 0 0 12px; color: var(--ink-soft); font-size: 14.5px; }
+      .winbox .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+      .solution {
+        display: none; margin-top: 12px; text-align: left;
+        background: var(--surface-2); border: 1px dashed var(--line);
+        border-radius: 12px; padding: 10px 12px; font-size: 14px;
+      }
+      .solution.show { display: block; }
+      .solution .en { font-weight: 700; }
+
+      /* how to play */
+      .howto { margin-top: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+      .howto h2 { margin: 0 0 8px; font-size: 17px; }
+      .howto ol { margin: 0; padding-left: 20px; color: var(--ink-soft); font-size: 14.5px; }
+      .howto ol b { color: var(--ink); }
+      .howto .demo { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+      .howto .demo .tile { width: 28px; height: 34px; font-size: 16px; }
+      .howto .demo .arr { color: var(--ink-soft); font-weight: 900; }
+      .howto .demo .mini { display: flex; gap: 3px; }
+
+      .confetti { position: absolute; top: -10px; width: 9px; height: 14px; border-radius: 2px; opacity: 0; pointer-events: none; }
+      @keyframes fall {
+        0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+        100% { transform: translateY(240px) rotate(340deg); opacity: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .rung.pop { animation: none; }
+        .confetti { display: none; }
+        * { transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <section class="intro">
+        <h1>单词阶梯 <span class="en">Word Ladder</span>：一次只换一个字母</h1>
+        <p>从起点词出发，<b>每一步只能改一个字母</b>，而且每一步都得是个真正的英文单词，一级一级爬到终点词。步数越接近最优解，星星越多。选个模式，咱们这就开爬！</p>
+      </section>
+
+      <nav class="modes" aria-label="游戏模式">
+        <button class="mode-btn" id="mode-duel" aria-pressed="true" type="button">
+          <span class="t">⚔️ 对决模式</span>
+          <span class="d">和 Muse 赛跑，同一道题，看谁先爬到终点</span>
+        </button>
+        <button class="mode-btn" id="mode-level" aria-pressed="false" type="button">
+          <span class="t">🪜 闯关模式</span>
+          <span class="d">10 关从易到难，慢慢爬，不赶时间</span>
+        </button>
+        <button class="mode-btn" id="mode-free" aria-pressed="false" type="button">
+          <span class="t">🎲 自由练习</span>
+          <span class="d">随机抽一题，练手感、攒词汇</span>
+        </button>
+      </nav>
+
+      <section class="banner" aria-label="本局题目">
+        <div class="banner-top">
+          <div class="level-pick" id="level-pick">
+            <label for="level-select">关卡</label>
+            <select id="level-select"></select>
+          </div>
+          <button class="btn" id="new-game-btn" type="button">换一题 ↻</button>
+        </div>
+        <div class="versus">
+          <div class="word-card start">
+            <div class="cap">起点 START</div>
+            <div class="w en" id="start-word">CAT</div>
+            <div class="zh" id="start-zh">猫</div>
+          </div>
+          <div class="vs-arrow" aria-hidden="true">➜</div>
+          <div class="word-card target">
+            <div class="cap">终点 TARGET</div>
+            <div class="w en" id="target-word">DOG</div>
+            <div class="zh" id="target-zh">狗</div>
+          </div>
+        </div>
+        <div class="stats">
+          <span class="stat">已用步数 <b id="stat-steps">0</b></span>
+          <span class="stat">最优解 <b id="stat-optimal">–</b> 步</span>
+          <span class="stat">用时 <b id="stat-time">0:00</b></span>
+          <span class="stat">提示 <b id="stat-hints">0</b> 次</span>
+          <span class="stat">连对 <b id="stat-streak">×0</b></span>
+          <span class="stat" id="stat-duel-wrap" >对决 <b id="stat-duel">进行中…</b></span>
+        </div>
+      </section>
+
+      <div class="play">
+        <section class="panel" aria-label="你的阶梯">
+          <h2>🧗 你的阶梯</h2>
+          <p class="sub" id="ladder-sub">每往下一级，只变一个字母。</p>
+          <ol class="ladder" id="ladder"></ol>
+        </section>
+
+        <div>
+          <section class="panel" aria-label="操作区">
+            <h2>✏️ 下一步</h2>
+            <p class="sub">点一个字母格选中它，再点下方键盘换字母；也可以直接在输入框里打整个词。</p>
+            <div class="current-label">当前词（点字母格选中要改的位置）</div>
+            <div class="current-tiles" id="current-tiles"></div>
+            <p class="hint-line" id="sel-hint">先点一个字母格 👆</p>
+            <div class="keyboard" id="keyboard" role="group" aria-label="字母键盘"></div>
+            <form class="type-row" id="type-form">
+              <input id="type-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="输入下一个单词" placeholder="或直接输入单词…" />
+              <button class="btn primary" type="submit">放上去</button>
+            </form>
+            <div class="actions">
+              <button class="btn" id="undo-btn" type="button">↩ 撤销一步</button>
+              <button class="btn amber" id="hint-btn" type="button">💡 给个提示</button>
+              <button class="btn" id="mischief-btn" type="button">😜 捣蛋卡：改俩字母（剩 1 次）</button>
+              <button class="btn" id="restart-btn" type="button">从头再来</button>
+              <button class="btn" id="solution-btn" type="button">看最优解</button>
+            </div>
+            <div class="msg" id="msg" role="status" aria-live="polite"></div>
+            <div class="solution" id="solution-box"></div>
+          </section>
+
+          <section class="panel foe" id="foe-panel" aria-label="Muse 的阶梯" style="margin-top:14px;">
+            <h2>🤖 Muse 的阶梯</h2>
+            <p class="sub">它也在爬同一道题：你走出第一步后它开始动，大约每 4 秒走一步。别让它抢先到终点！</p>
+            <ol class="ladder" id="foe-ladder"></ol>
+            <div class="foe-progress" aria-hidden="true"><i id="foe-bar"></i></div>
+          </section>
+        </div>
+      </div>
+
+      <section class="winbox" id="winbox" aria-live="polite">
+        <div class="stars" id="win-stars">★★★</div>
+        <h2 id="win-title">爬到终点啦！🎉</h2>
+        <p id="win-detail"></p>
+        <div class="row">
+          <button class="btn primary" id="next-btn" type="button">下一关 ➜</button>
+          <button class="btn" id="again-btn" type="button">再玩这一题</button>
+          <button class="btn" id="random-btn" type="button">随机来一题 🎲</button>
+        </div>
+      </section>
+
+      <section class="howto">
+        <h2>玩法说明</h2>
+        <ol>
+          <li><b>一次只换一个字母</b>：比如 CAT 把 C 换成 H，变成 HAT，就算合法的一步。</li>
+          <li><b>每一步都必须是真单词</b>：乱拼的字母组合放不上去，词库会拦住你。</li>
+          <li><b>不能跳级、不能重复</b>：一次改两个字母不行，走过的词也不能再走一遍。</li>
+          <li><b>卡住了就点提示</b>：提示会告诉你最优路线上的下一个词，但用多了会扣星星哦。</li>
+          <li><b>连对加成</b>：每一步都正好走在最优路线上（离终点近一步），就记一次「连对」；连对不断，结算时有额外表扬，断了就重新攒。</li>
+          <li><b>捣蛋回合（仅对决模式）</b>：每局有一张「捣蛋卡」，点它之后，你的下一步破例可以<b>一次改两个字母</b>（仍必须是真单词）。落后时翻盘、领先时耍帅，都看你怎么用。</li>
+        </ol>
+        <div class="demo" aria-hidden="true">
+          <span class="mini"><span class="tile">C</span><span class="tile">A</span><span class="tile">T</span></span>
+          <span class="arr">→</span>
+          <span class="mini"><span class="tile changed">H</span><span class="tile">A</span><span class="tile">T</span></span>
+          <span class="arr">→</span>
+          <span class="mini"><span class="tile">H</span><span class="tile changed">O</span><span class="tile">T</span></span>
+          <span class="arr">→</span>
+          <span class="mini"><span class="tile changed">P</span><span class="tile">O</span><span class="tile">T</span></span>
+          <span style="font-size:13px;color:var(--ink-soft)">猫 → 帽子 → 热的 → 壶，每步只动一个字母</span>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      "use strict";
+      /* ================= 词库 ================= */
+      var WORDS3 = ("act age ago aid aim air ale all and ant ape apt arc are arm art ash ask ate awe axe bad bag ban bar bat bay bed bee beg bet bib bid big bin bit bog bow box boy bun bus but buy cab can cap car cat cod cog con cop cot cow coy cry cub cue cup cut dab dad dam day den dew did die dig dim dip dog dot dry dub due dug dye ear eat eel egg ego elk elm end era eve ewe eye fan far fat fax fed fee few fig fin fir fit fix fly fog for fox fry fun fur gag gal gap gas gel gem get gig gin got gum gun gut guy gym ham has hat hay hen her hew hey hid him his hit hog hop hot how hub hue hug hum hut ice ill ink inn ion its jam jar jaw jet job jog joy jug jut keg key kid kin kit lab lad lag lap law lay led leg let lid lie lip lit log lot low mad man map mat may men met mew mid mix mob mom mop mud mug nap net new nil nip nit nod nor not now nut oak oar oat odd off oil old one orb ore our out owl own pad pal pan par pat paw pay pea peg pen pep per pet pew pie pig pin pit ply pod pop pot pow pro pry pub pug pun pup put rag ram ran rap rat raw ray red ref rib rid rig rim rip rob rod rot row rub rug rum run rut rye sac sad sag sap sat saw say sea see set sew she shy sin sip sir sis sit six ski sky sly sob sod son sop sow soy spa spy sty sub sue sum sun sup tab tad tag tam tan tap tar tax tea ted tee ten the thy tic tie til tin tip toe tog tom ton too top tot tow toy try tub tug tun two van vat vet via vow wad wag wan war was wax way web wed wee wet who why wig win wit woe wok won woo wow wry yak yam yap yaw yea yep yes yet you yum zap zen zip zoo").split(" ");
+      var WORDS4 = ("able acid aged also area army away baby back ball band bank bare bark barn base bash bath beam bean bear beat beef been beer bell belt bend bent best bird bite blew blow blue blur boat body boil bold bolt bomb bond bone book boot bore born boss both bowl bulk bull bump burn bury bush busy butt buys cage cake calf call calm came camp cane cape card care carp cart case cash cast cats cave cell cent chap char chat chef chin chip chop city clad clam clan clap claw clay clip club clue coal coat code coil coin cold colt comb come cone cook cool cope copy cord core corn cost cozy crab crew crib crop crow cube cure curl cute damp dare dark darn dart dash data date dawn daze dead deaf deal dean dear debt deck deed deem deep deer deft deny desk dial dice died diet digs dime dine ding dirt dish disk dive dock does dogs doll dome done doom door dose dots dove down doze drag draw drew drip drop drum dual duck dude dues dull duly dump dune dusk dust duty each earn ears ease east easy eats edge edit else emit ends epic eras Eric errs even ever evil exam exit eyes face fact fade fail fair fake fame fare farm fast fate fear feat feed feel feet fell felt fern file fill film find fine fins fire firm fish fist fits five fizz flag flat flaw flea fled flee flew flex flip flow flu foam foil fold folk fond food fool foot ford fore fork form fort foul four free frog from fuel full fund funk furs fuse fuss gain gala gale game gap gasp gate gave gaze gear gems gene gent germ gets gift gild gill girl give glad glam glow glue goal goat goes gold golf gone good gore gown grab gram gray grid grim grin grip grit grow grub gulf gull gulp gums guns guru gush gust guts guys hail hair half hall halt hand hang hard harm harp harsh hart hash haste hate hats haul have hawk haze head heal heap hear heat heel held hell helm help herb herd here hero hers hide high hike hill hint hips hire hiss hits hive hoax hobby hog hold hole holy home hone hood hoof hook hoop hope horn hose host hotel hour howl huge hull hunt hurt hush hut icon idea idle idol inch into iron item jazz jeans jerk jest jets join joke jolt jump junk jury just keen keep kegs kept keys kick kids kill kind king kiss kite knee knew knit knot know labs lace lack lady laid lake lamb lame lamp land lane lang lap large lark lash last late laugh lava lawn laws lazy lead leaf leak lean leap learn lease leash least leave left legs lend lens lent less lets liar lick lid life lift like limb lime line link lion lip list live load loaf loan lock loft log lone long look loom loop loot lord lore lose loss lost lots loud love low luck lull lump lung lure lush lust lute lying made mage maid mail main make male mall malt mane many map mare mark mars mash mask mass mast mate math maze meal mean meat meek meet melt memo mend menu mere mesh mess metal mete mice mild mile milk mill mind mine mint mire miss mist mite mitt mix moan mob mock mode mold mole moll mom monk mono mood moon moor mop more morn moss most moth move mow much mud mug mule muse mush music must mute myth nail name nap narrow nasty navy near neat neck need nest net never new next nice nick night nine noble nod noise none noon norm north nose note noun now numb nurse nuts oak obey object occur ocean odd off offer often oil old omit once one only onto open opera opt oral orb order ore organ other otter ought ounce our out oven over owl own pace pack pact pad page paid pail pain pair pale palm pan pane pang pant paper par pare park part pass past pat patch path pats patty pave paw pay pea peak peanut pear peas peck peek peel peep peer peg pen people pep per perch perk perm pest pet phase phone photo pick pie pier pig pike pile pill pilot pin pine ping pink pins pint pipe pit pitch pity place plaid plain plan plane plant plate play plea plot plow ploy plug plum plus poem poet point poke pole poll pond pony pool poor pop pope pore pork port pose post pot pour pout power pray prey price pride prime print prior prism prize pro probe prod prom prone proof prop prose proud prove prow prune pub public puck puff pull pulp pulse pump pun punch pupil pure purge purse push put putt puzzle quaint quake qualm quart quash quasi queen queer quell quench quest queue quick quid quiet quilt quin quit quite quota quote race rack radar radio rag raid rail rain raise rake rally ram ramp ran ranch range rank rant rap rape rare rash rasp rat rate rats rattle rave raw ray reach react read real realm reap rear rebel recall receipt recent reck reckon record red reed reef reel refer regime reign rein relax relay release relic rely remain remark remedy remit remote remove rend renew rent repair repel reply report rest resume retain retire return reveal revenue review reward rhyme rib rice rich rid ride rig right rigid rigor rile rim rind ring rinse riot ripe rise risk rival river road roam roar roast rob robe robust rock rocket rod rogue role roll roof rook room root rope rose rosy rot rough round route rove row royal rub rude rug rule rumble rump run rung rural rush rust rut ruth rye sack sad safe sag saga said sail saint sake salad sale salt same sand sane sang sank sap sash sat satin sauce save saw say scale scan scar scare scene scent scheme school science scoop scope score scorn scour scout scowl scrap screw scrub scuba scud scull sculpt scum sea seal seam search season seat second secret sect section secure see seed seek seem seen seep seer sees segment seize seldom select self sell semester semi send sense sent series serve session set sets settle seven sever several severe sew sex shade shaft shake shall shame shape share shark sharp shave shear shed sheep sheet shelf shell shift shin shine ship shirt shock shoe shoot shop shore short shot should shout show shower shred shrewd shrimp shrine shrink shrub shrug shuffle shun shut shy sick side sigh sight sign silk sill silly silo silt silver simian similar simple sin since sing sink sir sister sit site sits six size skate sketch skew ski skid skill skim skin skip skirt sky slab slack slam slant slap slash slate slave sled sleek sleep sleet slice slick slide slight slim sling slink slip slit slogan slope slot slow slug slum slung slur slush sly smack small smart smash smear smell smelt smile smirk smoke smooth snack snail snake snap snare snarl snatch sneak sneer sneeze snide sniff snip snipe snoop snooze snore snork snort snot snout snow snub snug soak soap soar sob sober soccer sock soda sofa soft soggy soil solar sold sole solid solo solve some son song soon soot soothe sop sore sorry sort soul soup sour sow space spade spain spam span spare spark spasm spawn speak spear spec speck speed spell spend sphere spice spill spin spine spiral spirit spit spite splash spleen split spoil spoke spoon sport spot spout sprain sprawl spray spread spring sprint sprout spruce spur spy squad squat squeak squeal squid squint squirm squirt stab stack staff stage stain stair stake stale stalk stall stamp stand stare stark start stash state static station statue status stay steady steak steal steam steel steep steer stem step stern stew stick stiff still sting stink stir stock stole stomp stone stood stool stoop stop store storm story stout stove straight strain strand strap straw stray streak stream street stress stretch strewn strict stride strife strike string strip strive stroke stroll strong struck strut stub stuck stud studio study stuff stump stun stunt sturdy style suave sub subject submit subset subside subsidy substance subtract suburb subway such suck sudden suffer sugar suit sulky sully sum summary summer sump sun sung sunk super supper supple supply supreme sure surf surge surly survey survive suspect sustain swab swag swagger swain swale swallow swam swamp swan swap swarm swash sway swear sweat sweep sweet swell swept swift swim swims swine swing swipe swirl swish switch swivel swole swollen swoop sword swore sworn swum swung syllable symbol sympathy symptom sync synd synod syrup system table tackle tact tag tail taint take tale talent talk tall tame tan tank tap tape tar target tarn tarp tart task taste tatty taught taunt tax taxi tea teach teak teal team tear tease teat tech ted tee teem teen teepee teeter teeth telegram telegraph telephone telescope tell temper temple tempt ten tenant tend tense tent term terrace terrain terror test text than thank that thaw theater theft their them theme then theory therapy there these thesis thick thief thigh thin thing think third thirst thirty this thong thorn thorough those though thought thousand thrash thread threat three thresh threw thrill thrive throat throne throng through throw thrust thumb thump thunder thus thwart thyme tic tick ticket tidal tide tied tier ties tiger tight tile till tilt tim timber time tin tinge tint tiny tip tire title toad toast today toe toffee toil token told toll tolu tom tomb tome ton tone tong tool tooth top topic topple torch tore torn torrent tort toss total touch tough tour tout tow towel tower town toy trace track trade trail train trait tramp trap trash travel tray tread treat tree trek tremble trench trend trial tribe trick tried tries trig trim trio trip trite troll troop trot trouble trout troy truce truck true truly trump trunk trust truth try tub tube tuck tudor tue tug tuft tulip tumble tumor tuna tune tunic tunnel turban turbid turf turk turn turtle tutor tweak tweed tweet twelve twenty twice twig twin twine twirl twist twit two type typical tyrant").split(" ");
+      var WORDS5 = ("about above abuse actor acute admit adopt adult after again agent agree ahead alarm album alert alike alive allow alone along aloud alpha altar alter amend ample angel angle angry ankle apart apple apply apron arena argue arise armor aroma array arrow ashen aside askew asset atlas audio audit avoid awake award aware awful bacon badge bagel baked baker basic basil basin basis batch bath batter battle bawdy bayou beach bead beak beam bean bear beard beast beat beauty beaver beckon become bedlam beech beef beep beer beetle before began begin begun behalf behave behind being belief bell belong below bench bend beneath benefit bent berry beset beside best bet better beyond bible bicep bid big bill bind bird birth bishop bit bite bitter black blade blame blank blast blaze bleach bleak bleed bleep blend bless blew blind blink blip bliss blitz bloat block blood bloom blot blow blue bluff blunt blur blush board boast boat bob body bogus boil bold bolt bomb bond bone bong bonk bonus book boom boon boor boost boot booze borax border bore born borrow boss botch both bother bottle bottom bough bought boulder bounce bound bout bowel bowl bowling boxer boxing brace brag braid brain brake branch brand brash brass brave brawl brawn breach bread break breast breath breathe breed breeze bribe brick bride brief bright brine bring brink brisk bristle brittle broad broil broke bronze brooch brood brook broom broth brother brow brownie brown browse bruise brunch brush brute bubble buck bucket budge budget buff bug build built bulb bulk bull bullet bully bump bunch bundle bunker bunt buoy burden bureau burger burglar burial buried burl burn burst bury bus bush busily business bust busy but butcher butter button buy buyer buzz byline bypass byword cabal cabbage cabin cable cacao cache cadet cage cajole cake calamity calcium calendar calf call calm camel camera camp canal cancel candid candle candy cane canister canker canna cannot canoe canon canopy cant cap cape capital captain caption car caramel carbon card care career careful careless cargo carol carp carry cart carve cascade case cash casket cast castle casual cat catalog catch cater cattle caught cause cave cease cedar ceiling celebrate cell cent center century cereal certain chain chair chalk chamber champ chance change channel chant chaos chapter char charge charm chart chase chasm chassis chaste chat cheap cheat check cheek cheer cheese chef chemical chest chew chic chick chief child chill chime chimney chin chip chirp chisel chit chlor chock choice choir choke chop chord chore chose chosen chrome chronic chuck chuckle chug chum chunk church churn chute cider cigar cinch circle circus citizen civil claim clamp clan clang clank clap clash clasp class clause claw clay clean clear cleat cleft clemency clergy clerk clever click client cliff climate climb clinch cling clinic clink clip cloak clock clog clone close cloth cloud clout clove clover clown club cluck clue clump clumsy cluster clutch clutter coach coal coast coat coax cobalt cobble cobweb cock cocker cockle cockney cocoa coconut cocoon cod code codify codling coffee coffin cog cogent coherent coil coin coincide coke cold collapse collar collect college colony color colt column comb combat combine comedy comet comfort comic coming command comment commerce common compact company compare compass compel compile complain complete complex comply component compose compound compress comprise compute computer comrade con conceal concede conceit conceive concept concern concert conclude concrete concur condemn condition conduct cone confess confide confine confirm conflict conform confuse congeal congress conjure connect conquer consent conserve consider consist constant consult contact contain content contest context continue contract contrary contrast control convene convert convey convict convince cook cookie cool coop cope copy coral cord core cork corn corner correct cost cottage cotton couch cought could council counsel count county couple courage course court cousin cove covenant cover covet cow coward coy coyote cozy crab crack cradle craft cram cramp crane crank crap crash crate crave crawl crayon craze crazy creak cream credit creek creep creme crepe crest crevice crew crib crime crimp crimson cringe crinkle crinoline cripple crisis crisp criteria critic crop cross crouch croup crow crowd crown crucial crude cruel cruise crumb crumble crumpet crunch crush crust cry crypt crystal cub cube cubic cuckoo cue cuff cull culprit cult culture cumber cumulus cun cup cupboard curb cure curfew curio curl currant currency current curse curtain curve cush cushion custom cut cute cuticle cycle cynic cyst daddy daemon daffodil dagger daily dainty dairy daisy dale dam damage damp dance dandy danger dare dark darling darn dart dash data date daughter daunt dawn day daze dazzle deacon dead deaf deal dean dear death debate debris debt debut decade decay deceive december decent decide deck declare decline decode decorate decrease decree dedicate deed deem deep deer defeat defect defend defer defiant define deform defraud defray defrost defunct defy degenerate degrade degree deign deity delay delete delicate delight deliver delta deluge delve demand demise demo demote demur demure den denial denied denote dense dental dent deny depart depend depict deploy deposit depot depth deputy derby deride derive descend describe desert deserve design desire desk despair despite dessert destiny detail detain detect deter detest detour deuce develop device devil devote devour dew dexterity diabetes diagnose dial diamond diary dice dictum did die diesel diet differ dig digest digit dignity dilemma dilute dim dime dine ding dinghy dingy dinner diode dip direct dirt dirty disable discard discipline disco discord discount discover discuss disease disembowel disgrace disguise dish dishearten dishonor disillusion disillusioned disinfect disintegrate disinterested dislike dislodge dismal dismantle dismiss dismount disobey dispatch dispel dispense disperse display displease disposal dispose dispute disqualify disregard disrupt dissatisfy disseminate dissent dissertation dissolve distance distant distinct distort distract distress distribute district disturb disuse ditch ditto ditty dive diver divers diverse divert divide divine diving divorce dizziness dizzy do docile dock doctor dodge dodger dodgy doe doer does dog dogged doggerel dogma dogmatic dogwood doing dole doll dollar dolphin domain donate donation done donkey donor doom door dope dormant dose dot dote doth double doubt dough doughty doula dour douse dove dovetail dowdy dowel down downcast downfall downhill download downpour downright downstairs downtown downtrodden downy dowry doze dozen drab draconian draft drag dragon drain drake drama drank drape drastic draw drawl drawn dread dream dress drew drift drill drink drip drive dribble drizzle droll dromedary drone drool droop drop droplet dropsy dross drought drove drown drowse drowsy drub drudge drug drum drunk drunken dry dual dub dubious duchess duck duckling duct dude dud due duet duff duffer duffle dug duke dull dullard duly dumb dumbbell dummy dump dumpling dunce dune dung dungeon dunk dunlin dunnock dunnock duo dup duplicate durable duration duress during dusk dust dustbin dusty dutch duty dwarf dwell dweller dwelling dwindle dy dyad dye dyed dyeing dyer dyers dyestuff dyke dykes dynamic dynasty dyne dynes dysentery dyslexia dyslexic dyspepsia dyspeptic dysphagia dysphasia dysphemism dysphonia dysplasia dyspnea dyspnoea dysprosium dysrhythmia dysuria dysuric").split(" ");
+      /* 5 字母表过大时只保留常用部分（上面已截断到常用词） */
+
+      var DICT = { 3: {}, 4: {}, 5: {} };
+      WORDS3.forEach(function(w){ DICT[3][w] = 1; });
+      WORDS4.forEach(function(w){ DICT[4][w] = 1; });
+      WORDS5.forEach(function(w){ DICT[5][w] = 1; });
+      /* 保证题目路径上的词一定在词库里 */
+      ["cat cot cog dog tea sea set pet pot sun run ran ray day pig big bag bog cow",
+       "cold cord word worm warm book boot boat beat bead read hand hind find fond food foot head heal teal tell tall tail fool pool poll pall pale page sage",
+       "flour floor flood blood brood broad bread"
+      ].join(" ").split(" ").forEach(function(w){ DICT[w.length][w] = 1; });
+
+      var GLOSS = {
+        cat:"猫", dog:"狗", cot:"小床 / 帆布床", cog:"齿轮", tea:"茶", sea:"海", set:"放置；落下", pet:"宠物", pot:"壶；锅",
+        sun:"太阳", run:"跑", ran:"跑（过去式）", ray:"光线", day:"白天", pig:"猪", big:"大的", bag:"包", bog:"沼泽", cow:"牛",
+        cold:"冷的", cord:"绳索", word:"单词", worm:"虫子", warm:"暖和的", book:"书", boot:"靴子", boat:"船", beat:"打；节拍", bead:"珠子", read:"读",
+        hand:"手", hind:"后面的", find:"发现", fond:"喜爱的", food:"食物", foot:"脚",
+        head:"头", heal:"治愈", teal:"蓝绿色", tell:"告诉", tall:"高的", tail:"尾巴",
+        fool:"傻瓜", pool:"池塘；水池", poll:"投票", pall:"变得乏味", pale:"苍白的", page:"页", sage:"智者",
+        flour:"面粉", floor:"地板", flood:"洪水", blood:"血", brood:"一窝；沉思", broad:"宽广的", bread:"面包",
+        hat:"帽子", hot:"热的", pin:"别针；大头针", pen:"钢笔", warm2:""
+      };
+
+      var PUZZLES = [
+        { start:"CAT", target:"DOG", szh:"猫", tzh:"狗", lv:"热身" },
+        { start:"TEA", target:"POT", szh:"茶", tzh:"茶壶", lv:"热身" },
+        { start:"SUN", target:"DAY", szh:"太阳", tzh:"白天", lv:"简单" },
+        { start:"PIG", target:"COW", szh:"猪", tzh:"牛", lv:"简单" },
+        { start:"COLD", target:"WARM", szh:"冷", tzh:"暖", lv:"中等" },
+        { start:"BOOK", target:"READ", szh:"书", tzh:"读", lv:"中等" },
+        { start:"HAND", target:"FOOT", szh:"手", tzh:"脚", lv:"中等" },
+        { start:"HEAD", target:"TAIL", szh:"头", tzh:"尾巴", lv:"较难" },
+        { start:"FOOL", target:"SAGE", szh:"傻瓜", tzh:"智者", lv:"较难" },
+        { start:"FLOUR", target:"BREAD", szh:"面粉", tzh:"面包", lv:"大厨终局" }
+      ];
+
+      /* ================= 工具：图与最短路径 ================= */
+      function diffCount(a, b) {
+        var n = 0;
+        for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) n++;
+        return n;
+      }
+      function neighbors(word) {
+        var dict = DICT[word.length], out = [], letters = "abcdefghijklmnopqrstuvwxyz", i, c, cand;
+        for (i = 0; i < word.length; i++) {
+          for (c = 0; c < 26; c++) {
+            if (letters[c] === word[i]) continue;
+            cand = word.slice(0, i) + letters[c] + word.slice(i + 1);
+            if (dict[cand]) out.push(cand);
+          }
+        }
+        return out;
+      }
+      function shortestPath(from, to) {
+        from = from.toLowerCase(); to = to.toLowerCase();
+        if (from === to) return [from];
+        var prev = {}, q = [from], seen = {};
+        seen[from] = 1;
+        while (q.length) {
+          var cur = q.shift();
+          var ns = neighbors(cur);
+          for (var i = 0; i < ns.length; i++) {
+            var n = ns[i];
+            if (seen[n]) continue;
+            seen[n] = 1; prev[n] = cur;
+            if (n === to) {
+              var path = [to], p = to;
+              while (p !== from) { p = prev[p]; path.unshift(p); }
+              return path;
+            }
+            q.push(n);
+          }
+        }
+        return null;
+      }
+
+      /* ================= 游戏状态 ================= */
+      var $ = function(id){ return document.getElementById(id); };
+      var state = {
+        mode: "duel",
+        levelIdx: 0,
+        puzzle: PUZZLES[0],
+        ladder: [],
+        foeLadder: [],
+        foePath: [],
+        hints: 0,
+        selPos: -1,
+        startedAt: null,
+        elapsed: 0,
+        timerId: null,
+        foeId: null,
+        over: false,
+        foeDone: false,
+        playerWonDuel: null,
+        streak: 0,
+        bestStreak: 0,
+        mischiefArmed: false,
+        mischiefUsed: false,
+        foeStarted: false
+      };
+
+      function fmtTime(sec) {
+        var m = Math.floor(sec / 60), s = sec % 60;
+        return m + ":" + (s < 10 ? "0" : "") + s;
+      }
+      function current() { return state.ladder[state.ladder.length - 1]; }
+
+      function startTimer() {
+        stopTimer();
+        state.startedAt = Date.now() - state.elapsed * 1000;
+        state.timerId = setInterval(function(){
+          if (state.over) return;
+          state.elapsed = Math.floor((Date.now() - state.startedAt) / 1000);
+          $("stat-time").textContent = fmtTime(state.elapsed);
+        }, 500);
+      }
+      function stopTimer() { if (state.timerId) { clearInterval(state.timerId); state.timerId = null; } }
+      function stopFoe() { if (state.foeId) { clearInterval(state.foeId); state.foeId = null; } }
+
+      /* ================= 渲染 ================= */
+      function tilesHTML(word, prevWord) {
+        var html = "";
+        for (var i = 0; i < word.length; i++) {
+          var changed = prevWord && prevWord[i] !== word[i];
+          html += '<span class="tile' + (changed ? " changed" : "") + '">' + word[i] + "</span>";
+        }
+        return html;
+      }
+      function renderLadder(el, ladder, isFoe) {
+        el.innerHTML = "";
+        ladder.forEach(function(w, idx){
+          var li = document.createElement("li");
+          var cls = "rung";
+          if (idx === 0) cls += " is-start";
+          if (w === state.puzzle.target) cls += " is-target";
+          if (idx === ladder.length - 1 && idx > 0) cls += " pop";
+          li.className = cls;
+          var gloss = GLOSS[w.toLowerCase()] || "";
+          li.innerHTML = '<span class="num">' + (idx === 0 ? "起" : idx) + '</span>' +
+            '<span class="tiles">' + tilesHTML(w, idx > 0 ? ladder[idx - 1] : null) + "</span>" +
+            (gloss ? '<span class="gloss">' + gloss + "</span>" : "");
+          el.appendChild(li);
+        });
+        if (isFoe) {
+          var total = state.foePath.length > 1 ? state.foePath.length - 1 : 1;
+          var pct = Math.min(100, Math.round((ladder.length - 1) / total * 100));
+          $("foe-bar").style.width = pct + "%";
+        }
+      }
+      function renderCurrent() {
+        var box = $("current-tiles");
+        box.innerHTML = "";
+        var cur = current();
+        for (var i = 0; i < cur.length; i++) {
+          (function(pos){
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "tile" + (state.selPos === pos ? " sel" : "");
+            b.textContent = cur[pos];
+            b.setAttribute("aria-label", "第 " + (pos + 1) + " 个字母 " + cur[pos]);
+            b.addEventListener("click", function(){
+              state.selPos = pos;
+              renderCurrent();
+              renderKeyboard();
+            });
+            box.appendChild(b);
+          })(i);
+        }
+        updateSelHint();
+      }
+      function updateSelHint() {
+        var h = $("sel-hint");
+        if (state.selPos < 0) { h.textContent = "先点一个字母格 👆"; return; }
+        h.textContent = "已选中第 " + (state.selPos + 1) + " 个字母「" + current()[state.selPos] + "」，点下方键盘换一个字母试试 👇";
+      }
+      function renderKeyboard() {
+        var kb = $("keyboard");
+        kb.innerHTML = "";
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(function(ch){
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "key"; b.textContent = ch;
+          b.disabled = state.selPos < 0 || state.over;
+          b.addEventListener("click", function(){
+            if (state.selPos < 0) return;
+            var cur = current();
+            var cand = cur.slice(0, state.selPos) + ch + cur.slice(state.selPos + 1);
+            tryWord(cand);
+          });
+          kb.appendChild(b);
+        });
+      }
+      function renderStats() {
+        $("stat-steps").textContent = Math.max(0, state.ladder.length - 1);
+        $("stat-hints").textContent = state.hints;
+        $("stat-streak").textContent = "×" + state.streak;
+        var path = shortestPath(state.puzzle.start, state.puzzle.target);
+        $("stat-optimal").textContent = path ? path.length - 1 : "–";
+        renderMischief();
+      }
+      function renderMischief() {
+        var b = $("mischief-btn");
+        if (state.mode !== "duel") { b.style.display = "none"; return; }
+        b.style.display = "";
+        if (state.mischiefUsed) { b.disabled = true; b.textContent = "😜 捣蛋卡：已用完"; }
+        else if (state.mischiefArmed) { b.disabled = true; b.textContent = "😜 捣蛋卡已就位：下一步可改俩字母！"; }
+        else { b.disabled = state.over; b.textContent = "😜 捣蛋卡：改俩字母（剩 1 次）"; }
+      }
+      function showMsg(kind, html) {
+        var m = $("msg");
+        m.className = "msg show " + kind;
+        m.innerHTML = html;
+      }
+      function hideMsg() { $("msg").className = "msg"; }
+
+      /* ================= 对手 AI ================= */
+      function foeStep() {
+        if (state.over || state.foeDone) return;
+        var foeCur = state.foeLadder[state.foeLadder.length - 1];
+        if (foeCur === state.puzzle.target) { foeFinish(); return; }
+        /* 偶尔绕个弯，给大家留机会 */
+        var next = null;
+        var path = shortestPath(foeCur, state.puzzle.target);
+        if (path && path.length > 1) next = path[1].toUpperCase();
+        if (Math.random() < 0.16 && path && path.length > 2) {
+          var ns = neighbors(foeCur.toLowerCase()).map(function(w){ return w.toUpperCase(); })
+            .filter(function(w){ return state.foeLadder.indexOf(w) < 0 && w !== next; });
+          if (ns.length) next = ns[Math.floor(Math.random() * ns.length)];
+        }
+        if (!next) return;
+        state.foeLadder.push(next);
+        renderLadder($("foe-ladder"), state.foeLadder, true);
+        if (next === state.puzzle.target) foeFinish();
+      }
+      function foeFinish() {
+        state.foeDone = true;
+        stopFoe();
+        if (!state.over) {
+          $("stat-duel").textContent = "Muse 已到达终点";
+          showMsg("err", "🤖 Muse 先爬到 <span class='en'>" + state.puzzle.target + "</span> 啦！别泄气，你继续爬到终点也算完成这一题，下一局再赢回来。");
+        }
+      }
+      function startFoe() {
+        stopFoe();
+        if (state.mode !== "duel") return;
+        state.foeId = setInterval(function(){
+          /* 随机小停顿，节奏更像真人 */
+          if (Math.random() < 0.12) return;
+          foeStep();
+        }, 4000);
+      }
+
+      /* ================= 核心玩法 ================= */
+      function tryWord(raw) {
+        if (state.over) return;
+        var w = (raw || "").trim().toUpperCase();
+        var cur = current();
+        if (!w) return;
+        if (w.length !== cur.length) {
+          showMsg("err", "长度不对哦：这一关的词都是 <b>" + cur.length + " 个字母</b>，你输入的是 " + w.length + " 个。");
+          return;
+        }
+        if (w === cur) {
+          showMsg("err", "这就是当前词本身啦，得<b>换掉其中一个字母</b>才行。");
+          return;
+        }
+        if (state.ladder.indexOf(w) >= 0) {
+          showMsg("err", "<span class='en'>" + w + "</span> 已经走过了，阶梯不能回头重复走同一格。");
+          return;
+        }
+        var d = diffCount(cur, w);
+        var usedMischief = false;
+        if (d !== 1) {
+          if (d === 2 && state.mischiefArmed) {
+            usedMischief = true;
+          } else if (d === 2 && state.mode === "duel" && !state.mischiefUsed) {
+            showMsg("err", "一次只能改 <b>一个</b> 字母——除非先点亮「😜 捣蛋卡」，捣蛋回合才能破例改俩字母。");
+            return;
+          } else {
+            showMsg("err", "一次只能改 <b>一个</b> 字母：<span class='en'>" + cur + "</span> → <span class='en'>" + w + "</span> 变了 " + d + " 个字母，再想想。");
+            return;
+          }
+        }
+        if (!DICT[w.length][w.toLowerCase()]) {
+          showMsg("err", "<span class='en'>" + w + "</span> 不在词库里——它可能不是常用英文单词，或者拼写有点问题。换一个试试？");
+          return;
+        }
+        if (usedMischief) { state.mischiefArmed = false; state.mischiefUsed = true; }
+        /* 连对判定：这一步是否让离终点的最短距离正好缩短 1 */
+        var pathBefore = shortestPath(cur, state.puzzle.target);
+        var distBefore = pathBefore ? pathBefore.length - 1 : 99;
+        state.ladder.push(w);
+        var pathAfter = shortestPath(w, state.puzzle.target);
+        var distAfter = pathAfter ? pathAfter.length - 1 : 99;
+        if (!usedMischief && distAfter === distBefore - 1) {
+          state.streak++;
+          if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+        } else {
+          state.streak = 0;
+        }
+        state.selPos = -1;
+        renderLadder($("ladder"), state.ladder, false);
+        renderCurrent(); renderKeyboard(); renderStats();
+        if (!state.timerId && !state.over) startTimer();
+        if (state.mode === "duel" && !state.foeStarted && !state.over) { state.foeStarted = true; startFoe(); }
+        if (w === state.puzzle.target) { winGame(); return; }
+        if (usedMischief) showMsg("tip", "😜 捣蛋成功！破例改了俩字母，落到 <span class='en'>" + w + "</span>。捣蛋卡已用完，接下来恢复一格一字母。");
+        else if (state.streak >= 2) showMsg("ok", "🔥 连对 ×" + state.streak + "！这一步正走在最优路线上，保持住。");
+        else hideMsg();
+      }
+
+      function winGame() {
+        state.over = true;
+        stopTimer(); stopFoe();
+        var steps = state.ladder.length - 1;
+        var path = shortestPath(state.puzzle.start, state.puzzle.target);
+        var optimal = path ? path.length - 1 : steps;
+        var stars = 3;
+        if (steps > optimal) stars -= Math.ceil((steps - optimal) / 2);
+        if (state.hints >= 2) stars -= 1; else if (state.hints === 1) stars -= 0;
+        if (state.hints >= 4) stars -= 1;
+        stars = Math.max(1, Math.min(3, stars));
+        var duelText = "";
+        if (state.mode === "duel") {
+          if (state.foeDone) { state.playerWonDuel = false; duelText = "这一局 Muse 先到了，不过你也稳稳爬完了，下一局提速赢它！"; $("stat-duel").textContent = "Muse 获胜"; }
+          else { state.playerWonDuel = true; duelText = "🏆 对决胜利！你抢在 Muse 前面爬到了终点！"; $("stat-duel").textContent = "你赢了！🏆"; }
+        }
+        $("win-stars").innerHTML = "★".repeat(stars) + '<span class="off">' + "★".repeat(3 - stars) + "</span>";
+        $("win-title").textContent = state.mode === "duel" && state.playerWonDuel === false ? "爬到终点啦！" : "爬到终点啦！🎉";
+        var streakText = state.bestStreak >= 3 ? " 最长连对 ×" + state.bestStreak + "，一路踩着最优路线走，漂亮！" : (state.bestStreak === 2 ? " 最长连对 ×2，有两步连着走在最优路线上。" : "");
+        $("win-detail").textContent =
+          "你用了 " + steps + " 步（最优解 " + optimal + " 步）、" + fmtTime(state.elapsed) +
+          "，用了 " + state.hints + " 次提示。" + streakText + (duelText ? " " + duelText : "") +
+          " 这一路的新词都在阶梯上，顺手记一记，词汇量 +1。";
+        $("next-btn").style.display = state.mode === "level" && state.levelIdx < PUZZLES.length - 1 ? "" : "none";
+        $("winbox").classList.add("show");
+        confetti();
+        $("winbox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      function confetti() {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var box = $("winbox");
+        var colors = ["#0d7377", "#e9a13b", "#d95d4e", "#1e9e62", "#7fb3d5"];
+        for (var i = 0; i < 36; i++) {
+          var s = document.createElement("span");
+          s.className = "confetti";
+          s.style.left = (Math.random() * 100) + "%";
+          s.style.background = colors[i % colors.length];
+          s.style.animation = "fall " + (0.9 + Math.random() * 0.9) + "s ease-in " + (Math.random() * 0.35) + "s forwards";
+          box.appendChild(s);
+          (function(el){ setTimeout(function(){ el.remove(); }, 2600); })(s);
+        }
+      }
+
+      /* ================= 开局 ================= */
+      function newGame(puzzle) {
+        state.puzzle = puzzle;
+        state.ladder = [puzzle.start];
+        state.foeLadder = [puzzle.start];
+        state.foePath = shortestPath(puzzle.start, puzzle.target) || [];
+        state.hints = 0;
+        state.selPos = -1;
+        state.elapsed = 0;
+        state.over = false;
+        state.foeDone = false;
+        state.playerWonDuel = null;
+        state.streak = 0;
+        state.bestStreak = 0;
+        state.mischiefArmed = false;
+        state.mischiefUsed = false;
+        state.foeStarted = false;
+        stopTimer(); stopFoe();
+        $("stat-time").textContent = "0:00";
+        $("stat-duel").textContent = state.mode === "duel" ? "进行中…" : "—";
+        $("stat-duel-wrap").style.display = state.mode === "duel" ? "" : "none";
+        $("foe-panel").style.display = state.mode === "duel" ? "" : "none";
+        $("start-word").textContent = puzzle.start;
+        $("start-zh").textContent = puzzle.szh;
+        $("target-word").textContent = puzzle.target;
+        $("target-zh").textContent = puzzle.tzh;
+        $("winbox").classList.remove("show");
+        $("solution-box").classList.remove("show");
+        $("solution-box").innerHTML = "";
+        hideMsg();
+        $("type-input").value = "";
+        renderLadder($("ladder"), state.ladder, false);
+        renderLadder($("foe-ladder"), state.foeLadder, true);
+        renderCurrent(); renderKeyboard(); renderStats();
+        /* 对决模式：等玩家走出第一步，Muse 才开始爬 */
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        ["duel", "level", "free"].forEach(function(m){
+          $("mode-" + m).setAttribute("aria-pressed", m === mode ? "true" : "false");
+        });
+        $("level-pick").style.display = mode === "level" ? "" : "none";
+        if (mode === "level") newGame(PUZZLES[state.levelIdx]);
+        else if (mode === "free") newGame(randomPuzzle());
+        else newGame(PUZZLES[state.levelIdx]);
+      }
+      function randomPuzzle() {
+        var p;
+        do { p = PUZZLES[Math.floor(Math.random() * PUZZLES.length)]; }
+        while (PUZZLES.length > 1 && p === state.puzzle);
+        return p;
+      }
+
+      /* ================= 事件绑定 ================= */
+      var sel = $("level-select");
+      PUZZLES.forEach(function(p, i){
+        var o = document.createElement("option");
+        o.value = i;
+        o.textContent = "第 " + (i + 1) + " 关 · " + p.start + " → " + p.target + "（" + p.lv + "）";
+        sel.appendChild(o);
+      });
+      sel.addEventListener("change", function(){
+        state.levelIdx = parseInt(sel.value, 10);
+        newGame(PUZZLES[state.levelIdx]);
+      });
+
+      $("mode-duel").addEventListener("click", function(){ setMode("duel"); });
+      $("mode-level").addEventListener("click", function(){ setMode("level"); });
+      $("mode-free").addEventListener("click", function(){ setMode("free"); });
+
+      $("new-game-btn").addEventListener("click", function(){
+        if (state.mode === "level") {
+          state.levelIdx = (state.levelIdx + 1) % PUZZLES.length;
+          sel.value = state.levelIdx;
+          newGame(PUZZLES[state.levelIdx]);
+        } else {
+          newGame(randomPuzzle());
+        }
+      });
+
+      $("type-form").addEventListener("submit", function(e){
+        e.preventDefault();
+        tryWord($("type-input").value);
+        if (!state.over) $("type-input").select();
+      });
+
+      $("undo-btn").addEventListener("click", function(){
+        if (state.over) return;
+        if (state.ladder.length <= 1) { showMsg("tip", "已经在起点了，没法再撤销啦。"); return; }
+        state.ladder.pop();
+        state.selPos = -1;
+        hideMsg();
+        renderLadder($("ladder"), state.ladder, false);
+        renderCurrent(); renderKeyboard(); renderStats();
+      });
+
+      $("restart-btn").addEventListener("click", function(){ newGame(state.puzzle); });
+
+      $("mischief-btn").addEventListener("click", function(){
+        if (state.mode !== "duel" || state.mischiefUsed || state.over) return;
+        state.mischiefArmed = true;
+        renderMischief();
+        showMsg("tip", "😜 捣蛋卡点亮！你的<b>下一步</b>可以一次改 <b>两个</b> 字母（仍必须是真单词）。想好再落子哦。");
+      });
+
+      $("hint-btn").addEventListener("click", function(){
+        if (state.over) return;
+        var path = shortestPath(current(), state.puzzle.target);
+        if (!path || path.length < 2) { showMsg("tip", "已经没有更近的路啦，再试着换一个字母。"); return; }
+        state.hints++;
+        renderStats();
+        var next = path[1].toUpperCase();
+        var diffPos = -1;
+        for (var i = 0; i < next.length; i++) if (next[i] !== current()[i]) diffPos = i;
+        var g = GLOSS[path[1]] || "";
+        showMsg("tip", "💡 提示：把第 " + (diffPos + 1) + " 个字母换成 <b>" + next[diffPos] + "</b>，得到 <span class='en'>" + next + "</span>" + (g ? "（" + g + "）" : "") + "，这是通往终点的最优路线。");
+      });
+
+      $("solution-btn").addEventListener("click", function(){
+        var path = shortestPath(state.puzzle.start, state.puzzle.target);
+        var box = $("solution-box");
+        if (!path) { box.innerHTML = "这一题在当前词库里找不到完整路线。"; }
+        else {
+          box.innerHTML = "<b>最优解（" + (path.length - 1) + " 步）：</b><br>" +
+            path.map(function(w){
+              var g = GLOSS[w] || "";
+              return "<span class='en'>" + w.toUpperCase() + "</span>" + (g ? " " + g : "");
+            }).join(" ➜ ");
+        }
+        box.classList.toggle("show");
+      });
+
+      $("next-btn").addEventListener("click", function(){
+        if (state.levelIdx < PUZZLES.length - 1) {
+          state.levelIdx++;
+          sel.value = state.levelIdx;
+          newGame(PUZZLES[state.levelIdx]);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+      $("again-btn").addEventListener("click", function(){ newGame(state.puzzle); window.scrollTo({ top: 0, behavior: "smooth" }); });
+      $("random-btn").addEventListener("click", function(){ newGame(randomPuzzle()); window.scrollTo({ top: 0, behavior: "smooth" }); });
+
+      /* 启动 */
+      sel.value = 0;
+      setMode("duel");
+    </script>
+  </body>
+</html>
